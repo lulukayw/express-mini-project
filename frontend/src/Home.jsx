@@ -1,0 +1,51 @@
+import axios from 'axios';
+import { useEffect } from "react";
+import PostDisplay from "./components/PostDisplay";
+import PostForm from "./components/PostForm";
+import { useState } from "react";
+
+function Home() {
+    const [posts, setPosts] = useState([]);
+    const [error, setError] = useState('');
+    const [isLoading, setIsLoading] = useState(true);
+
+    useEffect(() => {
+        async function getPosts() {
+            try {
+                const response = await axios('http://localhost:5000/posts');
+                setPosts(response.data);
+            } catch (err) {
+                console.error(err);
+                setError('Could not load posts');
+            } finally {
+                setIsLoading(false);
+            }
+        }
+
+        getPosts();
+    }, []);
+
+    async function createPost(user, content) {
+        try {
+            const response = await axios.post('http://localhost:5000/posts', { user: user, content: content });
+            setPosts((currentPosts) => [...currentPosts, response.data]);
+        } catch (err) {
+            console.error(err);
+            setError(err.response?.data?.message || 'Could not create post.');
+        }
+    }
+
+
+    return (
+        <>
+            <PostForm
+                handleCreatePost={createPost} 
+            />
+            <PostDisplay
+                posts={posts}
+            />
+        </>
+    )
+}
+
+export default Home;
