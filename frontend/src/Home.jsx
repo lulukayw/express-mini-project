@@ -35,14 +35,27 @@ function Home() {
         }
     }
 
+    async function editPost(id, content) {
+        try {
+            const response = await axios.patch(`http://localhost:5000/posts/${id}/content`, { content });
+            setPosts((currentPosts) =>
+                currentPosts.map((post) => post.id === id ? response.data : post)
+            );
+        } catch (err) {
+            console.error(err);
+            setError(err.response?.data?.message || 'Could not edit post.');
+        }
+    }
+
 
     return (
         <>
             <PostForm
-                handleCreatePost={createPost} 
+                handleCreatePost={createPost}
             />
             <PostDisplay
                 posts={posts}
+                handleEdit={editPost}
             />
         </>
     )
