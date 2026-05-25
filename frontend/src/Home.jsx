@@ -47,6 +47,20 @@ function Home() {
         }
     }
 
+    async function deletePost(id) {
+        if (!window.confirm("Are you sure you want to delete this post?")) return;
+        try {
+            await axios.delete(`http://localhost:5000/posts/${id}`);
+
+            setPosts((currentPosts) =>
+                currentPosts.filter((post) => post.id !== id)
+            );
+        } catch (err) {
+            console.error(err);
+            setError(err.response?.data?.message || 'Could not delete post.');
+        }
+    }
+
 
     return (
         <>
@@ -56,6 +70,7 @@ function Home() {
             <PostDisplay
                 posts={posts}
                 handleEdit={editPost}
+                handleDelete={deletePost}
             />
         </>
     )

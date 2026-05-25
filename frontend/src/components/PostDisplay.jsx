@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-export default function PostDisplay({ posts, handleEdit }) {
+export default function PostDisplay({ posts, handleEdit, handleDelete }) {
     const [editingId, setEditingId] = useState(null);
     const [content, setContent] = useState('');
 
@@ -12,6 +12,10 @@ export default function PostDisplay({ posts, handleEdit }) {
     function saveEdit(post) {
         handleEdit(post.id, content);
         setEditingId(null);
+    }
+
+    function deletePost(post) {
+        handleDelete(post.id);
     }
 
     return (
@@ -37,6 +41,7 @@ export default function PostDisplay({ posts, handleEdit }) {
                             </button>
                         </>
                     )}
+                    <button onClick={() => deletePost(post)}>Delete Post</button>
                 </div>
             ))}
         </>

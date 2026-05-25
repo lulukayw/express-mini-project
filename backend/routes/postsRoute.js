@@ -1,5 +1,5 @@
 const express = require('express');
-const { fetchAllPosts, fetchPostById, updatePostContent, createPost } = require('../db/postsDb.js');
+const { fetchAllPosts, fetchPostById, updatePostContent, createPost, deletePost } = require('../db/postsDb.js');
 
 const router = express.Router();
 
@@ -73,6 +73,25 @@ router.patch('/:id/content', async (req, res) => {
         console.error('Error updating content:', error);
         res.status(500).json({
             message: 'Error updating content',
+            error: error.message,
+            code: error.code,
+        });
+    }
+});
+
+router.delete('/:id', async (req, res) => {
+    try {
+        const deleted = await deletePost(req.params.id);
+
+        if (!deleted) {
+            return res.status(404).json({ message: 'Post not found' });
+        }
+
+        res.status(200).json({ message: 'Post deleted successfully' });
+    } catch (error) {
+        console.error('Error deleting content:', error);
+        res.status(500).json({
+            message: 'Error deleting content',
             error: error.message,
             code: error.code,
         });
